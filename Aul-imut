@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <style> 
+        body {
+            font-family: Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            background-color: #f8c20f;
+            padding: 20px;
+        }
+        .kasir-app {
+            width: 95%;
+            max-width: 600px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0 .1);
+        }
+        h2 {
+            text-align: center;
+            color: #a4e4a4;
+        }
+        input[type="text"],
+        input[type="number"],
+        button {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #item-input-area {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: end;
+        }
+        #item-input-area > div {
+            display: flex;
+            flex-direction: column;
+        }
+        #item-input-area label {
+            font-size: 0.9em;
+            color: #c87de6;
+        }
+        button {
+            background-color: #26afe6;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #f1633f;
+        }
+        table {
+            width: 100%; border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .total-area {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top:  2px solid #e78cd8;
+        }
+        .total-area div {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .kembalian {
+            color: #dcf85e;
+        } 
+    </style>
+</head>
+</body>
+
+<div class="kasir-app">
+    <h2>Kasir Aul Imut</h2>
+    <div id="item-input-area">
+        <div>
+            <label for="namaItem">Nama item</label>
+            <input type="text" id="namaItem" placeholder="Nama Barang">
+        </div>
+        <div>
+            <label for="hargaItem">Harga</label>
+            <input type="number" id="hargaItem" value="0" min="0">
+        </div>
+        <div>
+            <label for="jumlahItem">Jumlah</label>
+            <input type="number" id="jumlahItem" value="1" min="1">
+        </div>
+        <div>
+            <label>&nbsp;</label>
+            <button onclick="addItem()">Tambah</button>
+        </div>
+</div>
+<table>
+    <thead>
+        <tr>
+            <th>Nama Item</th>
+            <th>Harga</th>
+            <th>Jumlah</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody id="daftarBelanja">
+     </tbody>
+</table>
+<div class="total-area">
+    <div>
+        <span>TOTAL BELANJA:</span>
+        <span id="grandTotal">Rp 0</span></div>
+        <label for="bayar">Uang Dibayar (Rp)</label>
+        <input type="number" id="bayar" value="0" min="0">
+        <button onclick="hitungKembalian()">Hitung Bayar</button>
+        <div><span>KEMBALIAN:</span> <span id="kembalian" class="kembalian">Rp 0</span></div>
+    </div>
+
+<script>
+    const daftarBelanja = document.getElementById('daftarBelanja');
+    const grandTotalElement = document.getElementById('grandTotal')
+    const kembalianElement = document.getElementById('kembalian')
+    let totalBelanja = 0;
+
+    function addItem() {
+        const nama = document.getElementById('namaItem').value;
+        const harga = parseFloat(document.getElementById('hargaItem').value);
+        const jumlah = parseInt(document.getElementById('jumlahItem').value);
+        
+        if (nama === "" || harga <= 0 || jumlah <= 0) {
+            alert("Input tidak valid!");
+            return;
+        }
+    const subtotal = harga * jumlah;
+    totalBelanja += subtotal;
+
+    const newRow = daftarBelanja.insertRow();
+    newRow.innerHTML = `
+        <td>${nama}</td>
+        <td>Rp ${harga.toLocaleString('id-ID')}</td>
+        <td>${jumlah}</td>
+        <td>Rp ${subtotal.toLocaleString('id-ID')}</td>
+    `;
+
+        grandTotalElement.textContent = `Rp ${totalBelanja.toLocaleString('id-ID')}`;
+
+        document.getElementById('namaItem').value = '';
+        document.getElementById('hargaItem').value = '0';
+        document.getElementById('jumlahItem').value = '1';
+    }
+
+    function hitungKembalian() {
+        const uangBayar = parseFloat(document.getElementById ('bayar').value);
+
+        if (uangBayar < totalBelanja) {
+            kembalianElement.textContent = `Uang Kurang Rp ${(totalBelanja-uangBayar).toLocaleString('id-ID')}`;
+            kembalianElement.style.color = `#d32f2f`
+        } else {
+            const kembalian = uangBayar - totalBelanja;
+            kembalianElement.textContent =`Rp ${kembalian.toLocaleString ('id-ID')}`;
+            kembalianElement.style.color = '#388e3c';
+        }
+     }
+</script>
+
+</body>
+</html>
